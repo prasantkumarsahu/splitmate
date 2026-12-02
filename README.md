@@ -28,11 +28,22 @@ flutter test
 flutter run
 ```
 
-## Release APK (Android)
+## Download
+**[Latest Android APK](https://github.com/prasantkumarsahu/splitmate/releases/latest/download/SplitMate.apk)**. Every push to `main` builds, tests and publishes a new [release](https://github.com/prasantkumarsahu/splitmate/releases). There's also `SplitMate-universal.apk` for unusual phones.
+
+## Release builds and signing
+CI (`.github/workflows/release-apk.yml`) runs analyze + tests, then builds signed APKs versioned `1.0.<run number>` and attaches them to a GitHub release. Every build is signed with the same upload key, so a new APK installs over the old one and keeps your data.
+
+- Local: `android/key.properties` (git-ignored) points at the keystore. Without it, release builds fall back to the debug key.
+- CI: needs two repository secrets, `ANDROID_KEYSTORE_BASE64` (the .jks file, base64) and `ANDROID_KEYSTORE_PASSWORD`.
+- **Back up the keystore and its password.** If you lose them, future APKs can't update installed copies.
+
 ```powershell
-flutter build apk --release
+flutter build apk --release --split-per-abi
 ```
-The APK lands in `build/app/outputs/flutter-apk/app-release.apk`. Share it with friends and install it; Android will ask them to allow installing from that source. It's signed with the debug key. Before a Play Store release, set up a proper upload key.
+
+## App icon
+The source is SVG in `assets/icon/src`, rendered to `assets/icon/*.png` with headless Chrome. Regenerate the platform icons with `dart run flutter_launcher_icons`.
 
 ## iPhone
 You need a Mac with Xcode. Copy the project there, then run `flutter build ios` or open `ios/Runner.xcworkspace`. Set a signing team; a free Apple ID can install it on your own iPhone for 7 days. iOS asks for "Local Network" permission on first launch; tap **Allow** or sync won't work.
